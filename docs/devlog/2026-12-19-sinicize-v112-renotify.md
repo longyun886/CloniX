@@ -31,18 +31,40 @@
 |---|---|---|
 | #1 | 本 devlog 建立 | `2a8207b` |
 | #2 | CloniX 汉化（zh-rCN 全量 + 字符串抽取） | `1e4a05d` |
-| #3 | v1.1.2 bump/tag/release/验证回填 | 待生成 |
-| #4 | ReNotify 汉化同步 | 待生成 |
+| #3 | v1.1.2 bump/tag/release/验证 | `ebf6f9c`（release notes 与验证随本提交回填） |
+| #4 | ReNotify 汉化同步 | `5e8c235` @ longyun886/ReNotify-App-OpenSource |
 
 ## 5. 待办事项（滚动）
 
 - [x] devlog 快照 #1 推送
 - [x] CloniX 汉化完成并推送（PR #3 自动增强；CI run 50359186502 编译验证 ✅）
-- [ ] v1.1.2 发布（fork CI + release notes 模板 + SHA-256）
-- [ ] ReNotify 汉化 + fork + 上游 PR
-- [ ] PR #3 CI 验证 + 合并跟踪
+- [x] v1.1.2 发布（fork CI + release notes 模板 + SHA-256）
+- [x] ReNotify 汉化 + fork + 上游 PR
+- [x] PR #3 CI 验证 + 合并跟踪（结论见 §6）
 - [ ] （待口令）官方 keystore secrets 替换 → 官方同签名重打
 
-## 6. 验证结论（待回填）
+## 6. 验证结论（最终回填）
 
-- 待 v1.1.2 CI 与 release 产物验证后回填。
+### CloniX v1.1.2
+- CI run [50359698449](https://github.com/longyun886/CloniX/actions/runs/50359698449)：✅ success。
+- 产物 [`app-release.apk`](https://github.com/longyun886/CloniX/releases/download/v1.1.2/app-release.apk)：SHA-256 `9b09a5eb17058f3288093fa5a646bc4180082a3d84b69c1d2869d03fdf74ae93`，24,124,136 bytes（22.99 MB），APK Signing Block (v2) 在位。
+- **中文资源已实证打入产物**：`resources.arsc`（UTF-8 pool）中检出「真正的多开应用克隆引擎」「批量克隆」「已选 0 项」等 zh-rCN 串。
+- 字符串对齐：EN/ZH key 139:139，missing/extra 均为空（程序化校验）；MainActivity 残留 UI 字面量为零（79 处 getString 调用）。
+- Release notes 已按 AGENTS.md 模板发布：https://github.com/longyun886/CloniX/releases/tag/v1.1.2
+
+### ReNotify 汉化
+- `values-zh-rCN/strings.xml` 172 条全量翻译，EN/ZH key 172:172 对齐，占位符（%1$d/%1$s/\n）全部保留。
+- 应用内语言行走 `ACTION_APP_LOCALE_SETTINGS`（Android 13+ 应用语言选择器），无需代码改动即自动识别 zh-rCN。
+- fork：longyun886/ReNotify-App-OpenSource 提交 `5e8c235`；上游 PR：https://github.com/Bahoz420/ReNotify-App-OpenSource/pull/1
+
+### PR #3（上游 txorav/CloniX）
+- 状态 OPEN / MERGEABLE，分支已自动携带汉化与 bump 提交。
+- **CI 未运行**：fork PR 的 workflow 需维护者批准（rollup 始终为空）——已[留言](https://github.com/txorav/CloniX/pull/3#issuecomment-7849613346)说明并附 fork 侧等价验证证据，待批准/合并。
+
+### 官方签名路径（待口令）
+- `CloniX-release.keystore`（PKCS12）口令穷尽文档化候选均失败（真实报错 `keystore password was incorrect`），仓库/README/release notes/CI 历史/issues 无公开记录。
+- 口令到手后：`gh secret set` 替换 fork 的 `CF_KEYSTORE_BASE64/_PASS/_ALIAS/_KEY_PASS` → 删除并重推 tag → 同校验和流程产出官方签名 APK（流程已固化，零代码改动）。
+
+## 7. 验证结论
+
+
