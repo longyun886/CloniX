@@ -58,8 +58,8 @@ Caused by: NullPointerException: Attempt to invoke virtual method
 
 | 快照 | 内容 | 提交 |
 |---|---|---|
-| #1 | 本 devlog 建立（根因分析 + 计划） | 回填于推送后 |
-| #2 | versionCode/versionName bump 至 1.1.1 (2) | 待生成 |
+| #1 | 本 devlog 建立（根因分析 + 计划） | `f615859` |
+| #2 | versionCode/versionName bump 至 1.1.1 (2) | 回填于推送后 |
 | #3 | 验证结论回填、release 链接与校验和 | 待生成 |
 
 ## 6. 待办事项（滚动）
