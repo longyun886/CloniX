@@ -29,15 +29,15 @@
 
 | 快照 | 内容 | 提交 |
 |---|---|---|
-| #1 | 本 devlog 建立 | 回填于推送后 |
-| #2 | CloniX 汉化（zh-rCN 全量 + 字符串抽取） | 待生成 |
+| #1 | 本 devlog 建立 | `2a8207b` |
+| #2 | CloniX 汉化（zh-rCN 全量 + 字符串抽取） | `1e4a05d` |
 | #3 | v1.1.2 bump/tag/release/验证回填 | 待生成 |
 | #4 | ReNotify 汉化同步 | 待生成 |
 
 ## 5. 待办事项（滚动）
 
-- [ ] devlog 快照 #1 推送
-- [ ] CloniX 汉化完成并推送（PR #3 自动增强）
+- [x] devlog 快照 #1 推送
+- [x] CloniX 汉化完成并推送（PR #3 自动增强；CI run 50359186502 编译验证 ✅）
 - [ ] v1.1.2 发布（fork CI + release notes 模板 + SHA-256）
 - [ ] ReNotify 汉化 + fork + 上游 PR
 - [ ] PR #3 CI 验证 + 合并跟踪
