@@ -33,6 +33,7 @@
 | #2 | CloniX 汉化（zh-rCN 全量 + 字符串抽取） | `1e4a05d` |
 | #3 | v1.1.2 bump/tag/release/验证 | `ebf6f9c`（release notes 与验证随本提交回填） |
 | #4 | ReNotify 汉化同步 | `5e8c235` @ longyun886/ReNotify-App-OpenSource |
+| #5 | ReNotify 汉化 APK 发布 + 两仓库 README 双语化 | `db1fe27`(RN) / `398d310`(CloniX) / 本提交(devlog) |
 
 ## 5. 待办事项（滚动）
 
@@ -41,6 +42,8 @@
 - [x] v1.1.2 发布（fork CI + release notes 模板 + SHA-256）
 - [x] ReNotify 汉化 + fork + 上游 PR
 - [x] PR #3 CI 验证 + 合并跟踪（结论见 §6）
+- [x] ReNotify 汉化 APK 构建（v1.9.1-zh-rCN release）
+- [x] CloniX + ReNotify README 中英双语化并挂链接
 - [ ] （待口令）官方 keystore secrets 替换 → 官方同签名重打
 
 ## 6. 验证结论（最终回填）
@@ -60,6 +63,15 @@
 ### PR #3（上游 txorav/CloniX）
 - 状态 OPEN / MERGEABLE，分支已自动携带汉化与 bump 提交。
 - **CI 未运行**：fork PR 的 workflow 需维护者批准（rollup 始终为空）——已[留言](https://github.com/txorav/CloniX/pull/3#issuecomment-7849613346)说明并附 fork 侧等价验证证据，待批准/合并。
+
+### ReNotify 汉化 APK（v1.9.1-zh-rCN）
+- 上游无 release CI → fork 分支 `ci/zh-rCN-release` 补签名 release 流水线（R8 收缩，keystore secrets 固化 alias `renotify-zh`）。
+- 产物 [app-release.apk](https://github.com/longyun886/ReNotify-App-OpenSource/releases/download/v1.9.1-zh-rCN/app-release.apk)：SHA-256 `039bcb91a1b00c8044b6687cbe0b15341068ffd5ff6c6bc6af8a4dfbd4d0002f`，1,582,184 bytes，v2 签名块 ✅，`resources.arsc` 检出 zh-rCN 串 ✅，CI run 50413924609 ✅。
+- Release notes 双语模板已发布：https://github.com/longyun886/ReNotify-App-OpenSource/releases/tag/v1.9.1-zh-rCN
+
+### README 双语化
+- CloniX fork README（`398d310`）：新增「🇨🇳 简体中文汉化版 / Sinicized Fork」区块——v1.1.1/v1.1.2 下载表 + SHA-256 + 签名说明 + 上游 PR 链接（随 PR #3 同步上游）。
+- ReNotify fork README（`db1fe27`）：新增双语区块——汉化 APK 下载、上游 PR #1、流水线分支、签名说明。
 
 ### 官方签名路径（待口令）
 - `CloniX-release.keystore`（PKCS12）口令穷尽文档化候选均失败（真实报错 `keystore password was incorrect`），仓库/README/release notes/CI 历史/issues 无公开记录。
