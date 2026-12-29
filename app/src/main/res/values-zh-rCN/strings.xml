@@ -10,6 +10,8 @@
     <string name="switch_include_system">系统应用</string>
     <string name="empty_app_list">未找到匹配的应用。</string>
     <string name="loading_apps">正在加载应用…</string>
+    <string name="hint_apk_source">直接从 APK / XAPK / APKS 文件克隆</string>
+    <string name="action_pick_apk">从 APK 克隆</string>
 
     <!-- 导航 -->
     <string name="nav_apps">应用</string>
@@ -31,6 +33,15 @@
     <string name="label_root_install_hint">通过 su 静默安装，无需确认弹窗</string>
     <string name="button_start_clones">开始克隆</string>
     <string name="button_install_apk">安装 APK</string>
+    <string name="sheet_apk_title_arg">克隆 APK：%1$s</string>
+    <string name="label_apk_source_arg">%1$s · %2$s · v%3$s%4$s</string>
+    <string name="label_optional_plugins">可选插件载荷</string>
+    <string name="label_optional_plugins_hint">所选插件源码经 SHA-256 校验后嵌入克隆包的 assets/cloneforge/plugins/，供后续打补丁使用</string>
+    <string name="plugin_recommended">推荐</string>
+    <string name="plugin_legacy">历史基线</string>
+    <string name="toast_apk_importing">正在读取 APK 信息…</string>
+    <string name="toast_apk_import_failed">无法读取所选 APK：%1$s</string>
+    <string name="toast_apk_clones_started">正在从 APK 打造 %1$d 个克隆：%2$s…</string>
 
     <!-- 克隆标签页 -->
     <string name="title_your_clones">我的克隆</string>
@@ -76,7 +87,7 @@
     <string name="toast_cache_cleared">已清理 %1$s 的临时暂存文件</string>
 
     <string name="pref_category_about">关于 CloniX</string>
-    <string name="about_version">CloniX v1.1.2 Pro</string>
+    <string name="about_version">CloniX v1.2.0 Pro</string>
     <string name="about_desc">高级 Android 应用克隆器：无限多开、组件重映射、桌面图标角标自定义与沙箱运行时隔离。</string>
 
     <!-- 权限与对话框 -->

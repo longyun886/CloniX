@@ -50,5 +50,12 @@ if [ -d "$ROOT/native-bridge/src/main/jniLibs" ]; then
   done
 fi
 
+# 4. Copy optional, SHA-256-verified plugin payloads into assets/cloneforge/plugins/
+PLUGIN_SRC="$ROOT/plugins"
+if [ -d "$PLUGIN_SRC" ]; then
+  mkdir -p "$ASSETS/plugins"
+  cp -R "$PLUGIN_SRC/." "$ASSETS/plugins/"
+fi
+
 echo "payload assets:"
 find "$ASSETS" -type f -exec ls -l {} \;

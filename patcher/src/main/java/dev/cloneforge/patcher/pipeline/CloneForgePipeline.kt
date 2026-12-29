@@ -9,6 +9,7 @@ import dev.cloneforge.patcher.ingest.ApkIngestor
 import dev.cloneforge.patcher.inject.PayloadInjector
 import dev.cloneforge.patcher.installer.ClonePackageInstaller
 import dev.cloneforge.patcher.manifest.ManifestAndArscMutator
+import dev.cloneforge.patcher.plugins.PluginCatalog
 import dev.cloneforge.patcher.sign.ApkAlignAndSignEngine
 import org.json.JSONObject
 import java.io.File
@@ -57,7 +58,15 @@ class CloneForgePipeline(
         private const val PROGRESS_DONE = 100
     }
 
-    /** Builds and installs a clone of [targetPackage]. Blocking call. */
+    /**
+     * Builds and installs a clone of [targetPackage]. Blocking call.
+     *
+     * When [sourceApkPath] is provided, the source is ingested from an APK/XAPK/APKS
+     * file instead of an installed package; the package name is still passed by the
+     * caller (from the pre-inspected manifest) so the mutated package name is known
+     * up front. [selectedPluginIds] chooses optional verified plugin payloads to
+     * embed into the clone's assets/cloneforge/plugins/ directory.
+     */
     fun buildAndInstall(
         targetPackage: String,
         cloneIndex: Int,
@@ -66,7 +75,9 @@ class CloneForgePipeline(
         silent: Boolean,
         badgeEnabled: Boolean = true,
         useRoot: Boolean = false,
-        useShizuku: Boolean = false
+        useShizuku: Boolean = false,
+        sourceApkPath: String? = null,
+        selectedPluginIds: List<String> = emptyList()
     ): CloneResult {
         val cloneSuffix = CfConstants.cloneSuffix(cloneIndex)
         val mutatedPackage = "$targetPackage.$cloneSuffix"
@@ -75,8 +86,19 @@ class CloneForgePipeline(
             // ------------------------------------------------------------
             // Phase 1: Ingestion (spec 2)
             // ------------------------------------------------------------
-            progress(PROGRESS_INGEST, String.format(Locale.US, "Ingesting %s", targetPackage))
-            val bundle = ApkIngestor(context).ingestInstalledPackage(targetPackage, cloneIndex)
+            val ingestor = ApkIngestor(context)
+            val bundle = if (sourceApkPath != null) {
+                progress(PROGRESS_INGEST, String.format(Locale.US, "Ingesting APK %s", targetPackage))
+                ingestor.ingestApkFile(File(sourceApkPath), cloneIndex)
+            } else {
+                progress(PROGRESS_INGEST, String.format(Locale.US, "Ingesting %s", targetPackage))
+                ingestor.ingestInstalledPackage(targetPackage, cloneIndex)
+            }
+            if (bundle.originalPackageName != targetPackage) {
+                throw IllegalStateException(
+                    "Source APK package mismatch: expected $targetPackage, got ${bundle.originalPackageName}"
+                )
+            }
             stagingDir = bundle.stagingDir
 
             // Keep a pristine copy of the ORIGINAL, unmutated base.apk for the
@@ -89,6 +111,9 @@ class CloneForgePipeline(
             // ------------------------------------------------------------
             progress(PROGRESS_MUTATE, "Mutating manifest")
             val mutator = ManifestAndArscMutator()
+            if (bundle.splitApks.isEmpty()) {
+                mutator.stripSplitRequirementsIfNoSplits(bundle.baseApk)
+            }
             val mutation = mutator.mutateBaseApk(
                 baseApkFile = bundle.baseApk,
                 origPkg = bundle.originalPackageName,
@@ -120,10 +145,17 @@ class CloneForgePipeline(
             progress(35, "Assembling compat runtime payload")
             val payloadDir = File(stagingDir, "payload")
             val payloadDex = writeRuntimePayloadDex(payloadDir)
+            if (selectedPluginIds.isNotEmpty()) {
+                progress(40, "Staging verified plugin payloads")
+            }
+            val pluginStage = PluginCatalog.stage(
+                context, selectedPluginIds, bundle.originalPackageName, payloadDir
+            )
             val configJson = buildConfigJson(
                 bundle.originalPackageName, mutatedPackage, cloneSuffix,
                 mutation.originalApplicationClass, mutation.originalAppComponentFactory,
-                authorityMap, permissionMap, accountTypeMap, payloadDir
+                authorityMap, permissionMap, accountTypeMap, payloadDir,
+                pluginStage.manifest
             )
             val originCert = File(payloadDir, "origin_cert.der")
             originCert.outputStream().use { output -> output.write(bundle.originalCertDer) }
@@ -151,11 +183,12 @@ class CloneForgePipeline(
 
             progress(PROGRESS_PAYLOAD, "Injecting runtime payload")
             val injectedBase = File(stagingDir, "base.injected.apk")
-            val extraAssets = mapOf(
-                CfConstants.APK_ASSET_CONFIG to configJson,
-                CfConstants.APK_ASSET_CERT to originCert,
-                CfConstants.APK_ASSET_ORIGIN_APK to originApkBin,
-            )
+            val extraAssets = LinkedHashMap<String, File>().apply {
+                put(CfConstants.APK_ASSET_CONFIG, configJson)
+                put(CfConstants.APK_ASSET_CERT, originCert)
+                put(CfConstants.APK_ASSET_ORIGIN_APK, originApkBin)
+                putAll(pluginStage.extraAssets)
+            }
             PayloadInjector.inject(
                 targetApk = bundle.baseApk,
                 outApk = injectedBase,
@@ -294,6 +327,7 @@ class CloneForgePipeline(
         permissionMap: Map<String, String>,
         accountTypeMap: Map<String, String>,
         payloadDir: File,
+        pluginsManifest: JSONObject? = null,
     ): File {
         val authorityJson = JSONObject()
         for ((k, v) in authorityMap) authorityJson.put(k, v)
@@ -311,6 +345,7 @@ class CloneForgePipeline(
             .put("authority_map", authorityJson)
             .put("permission_map", permissionJson)
             .put("account_type_map", accountTypeJson)
+            .put("selected_plugins", pluginsManifest?.getJSONArray("selected_plugins") ?: org.json.JSONArray())
         val outFile = File(payloadDir, "config.json")
         outFile.parentFile?.mkdirs()
         outFile.writeText(config.toString(), Charsets.UTF_8)

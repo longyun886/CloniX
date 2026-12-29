@@ -55,6 +55,8 @@ class CloneService : LifecycleService() {
         val rootInstall = intent?.getBooleanExtra(EXTRA_ROOT_INSTALL, false) ?: false
         val shizukuInstall = intent?.getBooleanExtra(EXTRA_SHIZUKU_INSTALL, false) ?: false
         val silent = intent?.getBooleanExtra(EXTRA_SILENT, false) ?: false
+        val sourceApkPath = intent?.getStringExtra(EXTRA_SOURCE_APK_PATH)?.takeIf { it.isNotBlank() }
+        val selectedPlugins = intent?.getStringArrayListExtra(EXTRA_SELECTED_PLUGINS)?.toList() ?: emptyList()
 
         lifecycleScope.launch(Dispatchers.IO) {
             runClones(
@@ -67,7 +69,9 @@ class CloneService : LifecycleService() {
                 hueEnabled = hueEnabled,
                 rootInstall = rootInstall,
                 shizukuInstall = shizukuInstall,
-                silent = silent
+                silent = silent,
+                sourceApkPath = sourceApkPath,
+                selectedPlugins = selectedPlugins
             )
         }
         return START_NOT_STICKY
@@ -83,7 +87,9 @@ class CloneService : LifecycleService() {
         hueEnabled: Boolean,
         rootInstall: Boolean,
         shizukuInstall: Boolean,
-        silent: Boolean
+        silent: Boolean,
+        sourceApkPath: String? = null,
+        selectedPlugins: List<String> = emptyList()
     ) {
         val history = CloneHistoryStore(this)
         val totalApps = targetPackages.size
@@ -110,7 +116,9 @@ class CloneService : LifecycleService() {
                             hueEnabled = hueEnabled,
                             rootInstall = rootInstall,
                             shizukuInstall = shizukuInstall,
-                            silent = silent
+                            silent = silent,
+                            sourceApkPath = sourceApkPath,
+                            selectedPlugins = selectedPlugins
                         )
                     }.onFailure { t ->
                         Log.e(TAG, "clone #$index of $targetPackage crashed", t)
@@ -151,7 +159,9 @@ class CloneService : LifecycleService() {
         hueEnabled: Boolean,
         rootInstall: Boolean,
         shizukuInstall: Boolean,
-        silent: Boolean
+        silent: Boolean,
+        sourceApkPath: String? = null,
+        selectedPlugins: List<String> = emptyList()
     ) {
         val contentLabel = if (addNumberName) "$labelPrefix #$index" else labelPrefix
         val badgeText = if (addNumberIcon) "#$index" else null
@@ -197,7 +207,9 @@ class CloneService : LifecycleService() {
             silent = silent,
             badgeEnabled = addNumberIcon,
             useRoot = rootInstall,
-            useShizuku = shizukuInstall
+            useShizuku = shizukuInstall,
+            sourceApkPath = sourceApkPath,
+            selectedPluginIds = selectedPlugins
         )
         withContext(Dispatchers.Main.immediate) {
             CloneBus.post(CloneBus.CloneProgressEvent(
@@ -319,6 +331,8 @@ class CloneService : LifecycleService() {
         const val EXTRA_ROOT_INSTALL = "dev.cloneforge.EXTRA_ROOT_INSTALL"
         const val EXTRA_SHIZUKU_INSTALL = "dev.cloneforge.EXTRA_SHIZUKU_INSTALL"
         const val EXTRA_SILENT = "dev.cloneforge.EXTRA_SILENT"
+        const val EXTRA_SOURCE_APK_PATH = "dev.cloneforge.EXTRA_SOURCE_APK_PATH"
+        const val EXTRA_SELECTED_PLUGINS = "dev.cloneforge.EXTRA_SELECTED_PLUGINS"
 
         const val NOTIF_PROGRESS_ID = 2001
 

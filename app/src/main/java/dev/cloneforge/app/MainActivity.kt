@@ -14,7 +14,9 @@ import android.text.Editable
 import android.text.TextWatcher
 import android.util.Log
 import android.view.View
+import android.view.ViewGroup
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
@@ -33,13 +35,17 @@ import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.checkbox.MaterialCheckBox
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.textfield.TextInputEditText
+import dev.cloneforge.patcher.ingest.ApkIngestor
+import dev.cloneforge.patcher.ingest.ApkMetadata
 import dev.cloneforge.patcher.installer.RootHelper
 import dev.cloneforge.patcher.installer.ShizukuInstaller
+import dev.cloneforge.patcher.plugins.PluginCatalog
 import rikka.shizuku.Shizuku
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -68,7 +74,9 @@ class MainActivity : AppCompatActivity() {
         val hueEnabled: Boolean,
         val rootInstall: Boolean,
         val shizukuInstall: Boolean,
-        val silent: Boolean
+        val silent: Boolean,
+        val sourceApkPath: String? = null,
+        val selectedPluginIds: List<String> = emptyList()
     )
 
     private val history by lazy { CloneHistoryStore(this) }
@@ -96,6 +104,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tvAppsSelectionCount: TextView
     private lateinit var btnAppsSelectAll: MaterialButton
     private lateinit var btnAppsBatchClone: MaterialButton
+    private lateinit var btnPickApk: MaterialButton
 
     // Tab 2: Clones views
     private lateinit var cloneAdapter: CloneAdapter
@@ -142,6 +151,11 @@ class MainActivity : AppCompatActivity() {
 
     private var allApps: List<AppItem> = emptyList()
     private var pendingRequest: PendingCloneRequest? = null
+
+    private val pickApkLauncher =
+        registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            if (uri != null) onApkUriSelected(uri)
+        }
 
     private val notifPermissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) {
@@ -223,6 +237,7 @@ class MainActivity : AppCompatActivity() {
         tvAppsSelectionCount = tabAppsView.findViewById(R.id.tv_apps_selection_count)
         btnAppsSelectAll = tabAppsView.findViewById(R.id.btn_apps_select_all)
         btnAppsBatchClone = tabAppsView.findViewById(R.id.btn_apps_batch_clone)
+        btnPickApk = tabAppsView.findViewById(R.id.btn_pick_apk)
 
         // Clones tab views
         cloneRecycler = tabClonesView.findViewById(R.id.recycler_clones)
@@ -332,6 +347,73 @@ class MainActivity : AppCompatActivity() {
                 showBatchCloneSheet(selected)
             }
         }
+
+        btnPickApk.setOnClickListener {
+            pickApkLauncher.launch(
+                arrayOf(
+                    "application/vnd.android.package-archive",
+                    "application/zip",
+                    "application/xapk",
+                    "application/octet-stream",
+                    "*/*"
+                )
+            )
+        }
+    }
+
+    /** Copies the picked APK/XAPK/APKS to private cache, inspects it, and opens the clone sheet. */
+    private fun onApkUriSelected(uri: Uri) {
+        Toast.makeText(this, R.string.toast_apk_importing, Toast.LENGTH_SHORT).show()
+        lifecycleScope.launch {
+            try {
+                val result = withContext(Dispatchers.IO) {
+                    val ingestor = ApkIngestor(applicationContext)
+                    val displayName = uri.path?.substringAfterLast('/')?.takeIf { it.isNotBlank() }
+                        ?: "import.apk"
+                    val copied = ingestor.copyUriToCache(uri, displayName)
+                    val meta = ingestor.peekApkFile(copied)
+                    Triple(copied, meta, displayName)
+                }
+                showApkCloneSheet(result.first, result.second, result.third)
+            } catch (t: Throwable) {
+                Log.e(TAG, "APK import failed", t)
+                Toast.makeText(
+                    this@MainActivity,
+                    getString(R.string.toast_apk_import_failed, t.message ?: "unknown error"),
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+        }
+    }
+
+    /**
+     * Populates the optional plugin checkbox list in a clone sheet.
+     * Returns a lambda that collects the currently selected plugin IDs.
+     */
+    private fun bindPluginOptions(sheet: View, targetPackage: String?): () -> List<String> {
+        val container = sheet.findViewById<LinearLayout>(R.id.ll_plugin_options) ?: return { emptyList() }
+        container.removeAllViews()
+        val recommended = targetPackage?.let { PluginCatalog.recommendedFor(it) }?.toSet() ?: emptySet()
+        val boxes = ArrayList<Pair<String, MaterialCheckBox>>()
+        for (plugin in PluginCatalog.ALL) {
+            val checkBox = MaterialCheckBox(this).apply {
+                text = buildString {
+                    append(plugin.label)
+                    if (plugin.id in recommended) {
+                        append("  [").append(getString(R.string.plugin_recommended)).append("]")
+                    } else if (plugin.legacy) {
+                        append("  [").append(getString(R.string.plugin_legacy)).append("]")
+                    }
+                }
+                isChecked = plugin.id in recommended
+            }
+            container.addView(
+                checkBox,
+                LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            )
+            boxes.add(plugin.id to checkBox)
+        }
+        return { boxes.filter { it.second.isChecked }.map { it.first } }
     }
 
     private fun onAppsSelectionChanged(count: Int) {
@@ -947,6 +1029,132 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun showApkCloneSheet(sourceFile: File, meta: ApkMetadata, displayName: String) {
+        val dialog = BottomSheetDialog(this)
+        val sheet = layoutInflater.inflate(R.layout.sheet_clone, null)
+        dialog.setContentView(sheet)
+
+        val title = sheet.findViewById<TextView>(R.id.tv_sheet_app)
+        val apkSource = sheet.findViewById<TextView>(R.id.tv_apk_source)
+        val prefixInput = sheet.findViewById<TextInputEditText>(R.id.edit_prefix)
+        val chipGroup = sheet.findViewById<ChipGroup>(R.id.chip_group_count)
+        val editCount = sheet.findViewById<TextInputEditText>(R.id.edit_count)
+        val btnMinus = sheet.findViewById<MaterialButton>(R.id.btn_count_minus)
+        val btnPlus = sheet.findViewById<MaterialButton>(R.id.btn_count_plus)
+        val switchNameNumber = sheet.findViewById<MaterialSwitch>(R.id.switch_number_in_name)
+        val switchIconNumber = sheet.findViewById<MaterialSwitch>(R.id.switch_number_in_icon)
+        val hueSwitch = sheet.findViewById<MaterialSwitch>(R.id.switch_hue)
+        val rootSwitch = sheet.findViewById<MaterialSwitch>(R.id.switch_root)
+        val startBtn = sheet.findViewById<MaterialButton>(R.id.btn_start_clone)
+        val getSelectedPlugins = bindPluginOptions(sheet, meta.packageName)
+
+        val defaultLabel = meta.appLabel ?: displayName.substringBeforeLast('.')
+        title.text = getString(R.string.sheet_apk_title_arg, defaultLabel)
+        apkSource.isVisible = true
+        val bundleNote = if (meta.isBundle) " · XAPK/APKS (${meta.splitCount} splits)" else ""
+        apkSource.text = getString(
+            R.string.label_apk_source_arg,
+            displayName, meta.packageName, meta.versionName, bundleNote
+        )
+        prefixInput.setText(defaultLabel)
+
+        switchNameNumber.isChecked = true
+        switchIconNumber.isChecked = prefs.isBadgeIconsEnabled
+        hueSwitch.isChecked = prefs.isAutoHueEnabled
+
+        val hasRoot = RootHelper.isRootAvailable()
+        val hasShizuku = ShizukuInstaller.isShizukuPermissionGranted()
+        val hasSilent = (hasRoot && prefs.isRootInstallEnabled) || (hasShizuku && prefs.isShizukuInstallEnabled)
+        val canSilent = hasRoot || hasShizuku
+
+        val tvRootLabel = sheet.findViewById<TextView>(R.id.tv_root_label)
+        val tvRootHelper = sheet.findViewById<TextView>(R.id.tv_root_helper)
+        if (hasShizuku && !hasRoot) {
+            tvRootLabel?.text = getString(R.string.pref_shizuku_install_setting)
+            tvRootHelper?.text = getString(R.string.pref_shizuku_install_desc)
+        } else if (hasRoot && hasShizuku) {
+            tvRootLabel?.text = getString(R.string.label_silent_install_both)
+            tvRootHelper?.text = getString(R.string.label_silent_install_both_hint)
+        } else if (hasRoot) {
+            tvRootLabel?.text = getString(R.string.label_root_install)
+            tvRootHelper?.text = getString(R.string.label_root_install_hint)
+        } else {
+            tvRootLabel?.text = getString(R.string.label_silent_install_unavailable)
+            tvRootHelper?.text = getString(R.string.label_silent_install_unavailable_hint)
+        }
+        rootSwitch.isEnabled = canSilent
+        rootSwitch.isChecked = hasSilent
+
+        fun getCount(): Int = editCount.text?.toString()?.toIntOrNull()?.coerceAtLeast(1) ?: 1
+
+        fun setCount(num: Int) {
+            val v = num.coerceAtLeast(1)
+            editCount.setText(v.toString())
+            startBtn.text = if (v == 1) getString(R.string.button_start_clones) else getString(R.string.fmt_create_n_clones, v)
+            when (v) {
+                1 -> chipGroup.check(R.id.chip_count_1)
+                2 -> chipGroup.check(R.id.chip_count_2)
+                3 -> chipGroup.check(R.id.chip_count_3)
+                5 -> chipGroup.check(R.id.chip_count_5)
+                10 -> chipGroup.check(R.id.chip_count_10)
+                else -> chipGroup.clearCheck()
+            }
+        }
+        setCount(1)
+
+        chipGroup.setOnCheckedStateChangeListener { _, checkedIds ->
+            when (checkedIds.firstOrNull()) {
+                R.id.chip_count_1 -> setCount(1)
+                R.id.chip_count_2 -> setCount(2)
+                R.id.chip_count_3 -> setCount(3)
+                R.id.chip_count_5 -> setCount(5)
+                R.id.chip_count_10 -> setCount(10)
+            }
+        }
+        btnMinus.setOnClickListener {
+            val current = getCount()
+            if (current > 1) setCount(current - 1)
+        }
+        btnPlus.setOnClickListener { setCount(getCount() + 1) }
+        editCount.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun afterTextChanged(s: Editable?) {
+                val num = s?.toString()?.toIntOrNull() ?: 1
+                startBtn.text = if (num == 1) getString(R.string.button_start_clones) else getString(R.string.fmt_create_n_clones, num)
+            }
+        })
+
+        startBtn.setOnClickListener {
+            val prefix = prefixInput.text?.toString()?.trim()
+                ?.takeIf { it.isNotEmpty() } ?: defaultLabel
+            val cloneCount = getCount()
+            val plugins = getSelectedPlugins()
+            dialog.dismiss()
+
+            val useRoot = rootSwitch.isChecked && hasRoot && prefs.isRootInstallEnabled
+            val useShizuku = rootSwitch.isChecked && !useRoot && hasShizuku && prefs.isShizukuInstallEnabled
+            val isSilent = useRoot || useShizuku
+
+            val request = PendingCloneRequest(
+                app = null,
+                targetPackages = listOf(meta.packageName),
+                labelPrefix = prefix,
+                cloneCount = cloneCount,
+                addNumberName = switchNameNumber.isChecked,
+                addNumberIcon = switchIconNumber.isChecked,
+                hueEnabled = hueSwitch.isChecked,
+                rootInstall = useRoot,
+                shizukuInstall = useShizuku,
+                silent = isSilent,
+                sourceApkPath = sourceFile.absolutePath,
+                selectedPluginIds = plugins
+            )
+            ensureInstallPermissionThenStart(request)
+        }
+        dialog.show()
+    }
+
     private fun showCloneSheet(app: AppItem) {
         val dialog = BottomSheetDialog(this)
         val sheet = layoutInflater.inflate(R.layout.sheet_clone, null)
@@ -963,6 +1171,7 @@ class MainActivity : AppCompatActivity() {
         val hueSwitch = sheet.findViewById<MaterialSwitch>(R.id.switch_hue)
         val rootSwitch = sheet.findViewById<MaterialSwitch>(R.id.switch_root)
         val startBtn = sheet.findViewById<MaterialButton>(R.id.btn_start_clone)
+        val getSelectedPlugins = bindPluginOptions(sheet, app.packageName)
 
         title.text = getString(R.string.sheet_title_arg, app.label)
         prefixInput.setText(app.label)
@@ -1060,7 +1269,8 @@ class MainActivity : AppCompatActivity() {
                 hueEnabled = hueSwitch.isChecked,
                 rootInstall = useRoot,
                 shizukuInstall = useShizuku,
-                silent = isSilent
+                silent = isSilent,
+                selectedPluginIds = getSelectedPlugins()
             )
             ensureInstallPermissionThenStart(request)
         }
@@ -1086,6 +1296,7 @@ class MainActivity : AppCompatActivity() {
         val hueSwitch = sheet.findViewById<MaterialSwitch>(R.id.switch_hue)
         val rootSwitch = sheet.findViewById<MaterialSwitch>(R.id.switch_root)
         val startBtn = sheet.findViewById<MaterialButton>(R.id.btn_start_clone)
+        val getSelectedPlugins = bindPluginOptions(sheet, null)
 
         title.text = getString(R.string.sheet_batch_clone_title, selectedApps.size)
         hint.text = selectedApps.take(3).joinToString { it.label } +
@@ -1190,7 +1401,8 @@ class MainActivity : AppCompatActivity() {
                 hueEnabled = hueSwitch.isChecked,
                 rootInstall = useRoot,
                 shizukuInstall = useShizuku,
-                silent = isSilent
+                silent = isSilent,
+                selectedPluginIds = getSelectedPlugins()
             )
             exitAppsSelectionMode()
             bottomNav.selectedItemId = R.id.nav_clones
@@ -1261,10 +1473,29 @@ class MainActivity : AppCompatActivity() {
             putExtra(CloneService.EXTRA_ROOT_INSTALL, request.rootInstall)
             putExtra(CloneService.EXTRA_SHIZUKU_INSTALL, request.shizukuInstall)
             putExtra(CloneService.EXTRA_SILENT, request.silent)
+            if (!request.sourceApkPath.isNullOrBlank()) {
+                putExtra(CloneService.EXTRA_SOURCE_APK_PATH, request.sourceApkPath)
+            }
+            if (request.selectedPluginIds.isNotEmpty()) {
+                putStringArrayListExtra(
+                    CloneService.EXTRA_SELECTED_PLUGINS,
+                    ArrayList(request.selectedPluginIds)
+                )
+            }
         }
         ContextCompat.startForegroundService(this, intent)
 
-        if (request.targetPackages.size == 1 && request.app != null) {
+        if (!request.sourceApkPath.isNullOrBlank()) {
+            Toast.makeText(
+                this,
+                getString(
+                    R.string.toast_apk_clones_started,
+                    request.cloneCount,
+                    request.labelPrefix ?: request.targetPackages.firstOrNull().orEmpty()
+                ),
+                Toast.LENGTH_SHORT
+            ).show()
+        } else if (request.targetPackages.size == 1 && request.app != null) {
             Toast.makeText(
                 this,
                 resources.getQuantityString(

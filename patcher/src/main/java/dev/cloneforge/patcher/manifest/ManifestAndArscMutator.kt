@@ -242,6 +242,24 @@ class ManifestAndArscMutator {
     }
 
     /**
+     * Some standalone APKs (e.g. converted from XAPK) keep android:requiredSplitTypes /
+     * android:splitTypes in their manifest even though no split APKs accompany them.
+     * PackageManager would reject such a bundle with INSTALL_FAILED_MISSING_SPLIT,
+     * so clear those attributes when the ingested bundle has no splits.
+     */
+    fun stripSplitRequirementsIfNoSplits(apkFile: File) {
+        val module = ApkModule.loadApkFile(apkFile)
+        module.setLoadDefaultFramework(false)
+        val manifest = module.getAndroidManifest() ?: return
+        val root = manifest.getManifestElement() ?: return
+        root.removeAttributeIf { attr ->
+            val n = attr.getName()
+            n == "requiredSplitTypes" || n == "splitTypes"
+        }
+        writeApkSafe(module, apkFile)
+    }
+
+    /**
      * Mutates a split APK's AndroidManifest.xml so its package attribute matches
      * base.apk (spec 3.2). The shared authority/permission maps from the base
      * pass keep expansion rules consistent when the split declares components.

@@ -9,6 +9,8 @@
     <string name="switch_include_system">System</string>
     <string name="empty_app_list">No matching apps found.</string>
     <string name="loading_apps">Loading apps…</string>
+    <string name="hint_apk_source">Clone directly from an APK / XAPK / APKS file</string>
+    <string name="action_pick_apk">From APK</string>
 
     <!-- Navigation -->
     <string name="nav_apps">Apps</string>
@@ -30,6 +32,15 @@
     <string name="label_root_install_hint">Install silently via su without confirmation popups</string>
     <string name="button_start_clones">Start Cloning</string>
     <string name="button_install_apk">Install APK</string>
+    <string name="sheet_apk_title_arg">Clone APK: %1$s</string>
+    <string name="label_apk_source_arg">%1$s · %2$s · v%3$s%4$s</string>
+    <string name="label_optional_plugins">Optional plugin payloads</string>
+    <string name="label_optional_plugins_hint">Selected plugin sources are SHA-256 verified and embedded in assets/cloneforge/plugins/ for later patching</string>
+    <string name="plugin_recommended">Recommended</string>
+    <string name="plugin_legacy">Legacy baseline</string>
+    <string name="toast_apk_importing">Reading APK metadata…</string>
+    <string name="toast_apk_import_failed">Could not read the selected APK: %1$s</string>
+    <string name="toast_apk_clones_started">Forging %1$d clone(s) from APK: %2$s…</string>
 
     <!-- Clones Tab -->
     <string name="title_your_clones">Your clones</string>
@@ -75,7 +86,7 @@
     <string name="toast_cache_cleared">Cleared %1$s of temporary staging files</string>
 
     <string name="pref_category_about">About CloniX</string>
-    <string name="about_version">CloniX v1.1.2 Pro</string>
+    <string name="about_version">CloniX v1.2.0 Pro</string>
     <string name="about_desc">Advanced Android application cloner with unlimited instances, component remapping, launcher icon badge customization, and sandbox runtime isolation.</string>
 
     <!-- Permissions and dialogs -->

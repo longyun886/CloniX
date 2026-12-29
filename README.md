@@ -17,8 +17,9 @@ shared storage): each clone is a **first-class citizen of the OS itself**.
 
 - **v1.1.1**：修复启动崩溃（Activity 构造期 Context NPE——任何设备安装官方 v1.1.0 均 100% 闪退，小米 14 为首批报告。根因分析与修复时间线见 [devlog](docs/devlog/2026-12-18-xiaomi14-crash-fix.md)）。
 - **v1.1.2**：**全量简体中文界面**——139 条字符串资源翻译 + 40 处硬编码 UI 文案资源化（Toast/对话框/批量操作全覆盖），中文系统开箱即用。过程见 [devlog](docs/devlog/2026-12-19-sinicize-v112-renotify.md)。
+- **v1.2.0**：**支持从未安装的 APK / XAPK / APKS 文件直接克隆**，并在克隆面板中**按需勾选插件载荷**（SHA-256 校验后嵌入克隆包 `assets/cloneforge/plugins/`）。见下方「APK 文件克隆与插件载荷」章节。
 
-**English** — this fork ships the startup-crash fix (v1.1.1: constructor-time Context NPE, 100% crash on the official v1.1.0 build on any device) and a **full Simplified Chinese UI** (v1.1.2: 139 translated string resources + 40 hardcoded UI strings extracted to resources).
+**English** — this fork ships the startup-crash fix (v1.1.1: constructor-time Context NPE, 100% crash on the official v1.1.0 build on any device), a **full Simplified Chinese UI** (v1.1.2: 139 translated string resources + 40 hardcoded UI strings extracted to resources), and **APK/XAPK/APKS file ingestion with SHA-256-verified optional plugin payloads** (v1.2.0).
 
 | 下载 / Download | 内容 / Contents | SHA-256 |
 |---|---|---|
@@ -29,6 +30,30 @@ shared storage): each clone is a **first-class citizen of the OS itself**.
 - 上游同步 PR / Upstream sync PR: **[txorav/CloniX#3](https://github.com/txorav/CloniX/pull/3)**
 - 系统要求 / Requirements: Android 9.0+（API 28）· `arm64-v8a` / `armeabi-v7a`
 - ⚠️ 签名说明 / Signature: fork 使用自有密钥签名 / fork-signed with its own key —— 与官方包互升级需先卸载 / uninstall required when switching between official and fork builds。官方 `CloniX-release.keystore` 口令未公开；公开后本 fork 将以官方密钥重打 tag，产出与官方同签名的构建。
+
+## APK 文件克隆与插件载荷（v1.2.0）
+
+### 从未安装的 APK / XAPK / APKS 克隆
+在「应用」标签点击 **「从 APK 克隆」**，选择本地 APK、XAPK 或 APKS：
+
+1. `ApkIngestor.copyUriToCache()` 将 Uri 复制到应用私有缓存，避免授权过期。
+2. `ApkIngestor.peekApkFile()` 用 ARSCLib 直接解析二进制 `AndroidManifest.xml` 得到包名、版本与应用名；XAPK/APKS 容器还会读取 `manifest.json` 的名称。
+3. 克隆面板按该包名**自动预选推荐插件**；确认后 `CloneService` 将源路径传给 `CloneForgePipeline`。
+4. `ApkIngestor.ingestApkFile()` 解包 base + split APK，从 V2/V3/V3.1 APK Signing Block 提取原始 X.509 DER 证书（回退 V1 PKCS#7 CMS），并保留原始签名块。
+5. 若单 APK 无 split 却残留 `requiredSplitTypes` / `splitTypes`，`ManifestAndArscMutator.stripSplitRequirementsIfNoSplits()` 会清除该属性，避免 `INSTALL_FAILED_MISSING_SPLIT`。
+
+### 可选插件载荷（克隆时酌情勾选）
+设备端克隆无法运行 apktool/javac 编译任意 smali/Java，因此所选插件的**原文与来源**经 SHA-256 逐文件校验后打包进克隆 APK 的 `assets/cloneforge/plugins/<id>/`，并同步写入 `selected_plugins.json` 与 `config.json` 的 `selected_plugins` 字段，供 Zip2Git / MT / FiiNote 补丁脚本离线调用。
+
+| 插件 ID | 名称 | 适用包名（自动推荐） | 来源 |
+|---|---|---|---|
+| `documents_provider_v2` | AppDataDocumentsProvider v2 文件注入器 | Zip2Git / GitPush | [zip2git-apks v2.18.0](https://github.com/longyun886/zip2git-apks/releases/tag/v2.18.0) |
+| `mod_gallery` | 随手写图库插件 ModGallery（v1.9.44 + 当前增强版） | FiiNote 系 | [FiiNote v1.9.44](https://github.com/longyun886/FiiNote/releases/tag/v1.9.44) |
+| `clip_native_write_v2025` | 剪贴板原生写入 Kit v2.0.25（推荐） | FiiNote 系 | [FiiNote v2.0.25-k3](https://github.com/longyun886/FiiNote/releases/tag/v2.0.25-k3) |
+| `clip_native_write_v2024` | 剪贴板原生写入 Kit v2.0.24（历史基线，默认不选） | — | [FiiNote v2.0.24-k3](https://github.com/longyun886/FiiNote/releases/tag/v2.0.24-k3) |
+| `fiinote_v1994_patch` | 随手写 v1.9.94 补丁包（历史基线，默认不选） | — | [fiinote-mod v1.9.94-patch-pack](https://github.com/longyun886/fiinote-mod/releases/tag/v1.9.94-patch-pack) |
+
+插件原文存放在仓库 `plugins/` 目录，由 `ci/prepare_payload.sh` 打包进宿主 APK 的 `assets/cloneforge/plugins/`；哈希清单见 [`plugins/README.md`](plugins/README.md)。
 
 ## How it works
 
