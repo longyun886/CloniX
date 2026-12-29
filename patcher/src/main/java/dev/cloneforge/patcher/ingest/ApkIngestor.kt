@@ -318,7 +318,7 @@ class ApkIngestor(private val context: Context) {
 
     /**
      * Extracts the first X.509 DER certificate from V2/V3/V3.1 APK Signing Block,
-     * falling back to V1 JAR signature (META-INF/*.RSA / .DSA / .EC via CMS/PKCS#7).
+     * falling back to V1 JAR signature (META-INF .RSA / .DSA / .EC via CMS/PKCS#7).
      */
     fun extractCertificateFromApk(apkFile: File): ByteArray {
         val sigBlock = extractRawApkSigningBlock(apkFile)

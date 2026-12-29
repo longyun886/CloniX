@@ -26,6 +26,7 @@ dependencies {
     implementation(libs.arsclib)
     implementation(libs.apksig)
     implementation(libs.bouncycastle)
+    implementation(libs.bouncycastle.pkix)
     implementation(libs.coroutines.android)
     implementation(libs.androidx.annotation)
     implementation(libs.shizuku.api)
