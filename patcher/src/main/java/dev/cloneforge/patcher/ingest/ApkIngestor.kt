@@ -61,8 +61,8 @@ class ApkIngestor(private val context: Context) {
 
         // APK Signature Scheme V2 / V3 / V3.1 ID-value pair IDs
         private const val APK_SIG_BLOCK_V2 = 0x7109871a
-        private const val APK_SIG_BLOCK_V3 = 0xf05368c0
-        private const val APK_SIG_BLOCK_V31 = 0x1b93ad61
+        private val APK_SIG_BLOCK_V3 = 0xf05368c0.toInt()
+        private val APK_SIG_BLOCK_V31 = 0x1b93ad61.toInt()
 
         // AndroidManifest.xml attribute resource IDs
         private const val ATTR_VERSION_CODE = 0x0101021b
@@ -371,7 +371,7 @@ class ApkIngestor(private val context: Context) {
     }
 
     private fun extractCertFromSignerSequence(value: ByteArray): ByteArray? {
-        val signers = readPrefixed(value, 0) ?: return null
+        val signers = readPrefixed(value, 0)?.first ?: return null
         var pos = 0
         while (pos < signers.size) {
             val signer = readPrefixed(signers, pos) ?: break
