@@ -9,6 +9,7 @@ import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.IntentCompat
+import dev.cloneforge.patcher.CfConstants
 
 /**
  * Manifest-declared receiver used as the target of the PackageInstaller
@@ -27,8 +28,14 @@ class InstallStatusReceiver : BroadcastReceiver() {
         CloneForgeApp.ensureChannels(pkgContext)
         val notifications = NotificationManagerCompat.from(pkgContext)
 
-        val sessionId = intent.getIntExtra(EXTRA_SESSION_ID, -1)
-        val appLabel = intent.getStringExtra(EXTRA_SESSION_LABEL).orEmpty()
+        val sessionId = intent.getIntExtra(
+            CfConstants.EXTRA_SESSION_ID,
+            intent.getIntExtra(EXTRA_SESSION_ID, -1)
+        )
+        val appLabel = intent.getStringExtra(CfConstants.EXTRA_SESSION_LABEL)
+            ?: intent.getStringExtra(EXTRA_SESSION_LABEL).orEmpty()
+        val mutatedPackage = intent.getStringExtra(CfConstants.EXTRA_MUTATED_PACKAGE)
+            ?: intent.getStringExtra(EXTRA_TARGET_PACKAGE).orEmpty()
         val notifId = if (sessionId > 0) 5000 + sessionId % 10_000 else ID_FALLBACK
 
         when (intent.getIntExtra(PackageInstaller.EXTRA_STATUS, Int.MIN_VALUE)) {
@@ -57,7 +64,7 @@ class InstallStatusReceiver : BroadcastReceiver() {
                         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
                     )
                 }
-                val builder = NotificationCompat.Builder(pkgContext, CloneForgeApp.CHANNEL_INSTALL_JOBS)
+                val builder = NotificationCompat.Builder(pkgContext, CloneForgeApp.CHANNEL_INSTALL_CONFIRM)
                     .setSmallIcon(R.drawable.ic_launcher_foreground)
                     .setContentTitle(
                         pkgContext.getString(R.string.notif_confirm_title, appLabel)
@@ -92,7 +99,7 @@ class InstallStatusReceiver : BroadcastReceiver() {
                 )
                 CloneBus.post(
                     CloneBus.CloneProgressEvent(
-                        targetPackage = intent.getStringExtra(EXTRA_TARGET_PACKAGE).orEmpty(),
+                        targetPackage = mutatedPackage,
                         labelPrefix = appLabel,
                         cloneIndex = 0,
                         totalClones = 0,
@@ -126,7 +133,7 @@ class InstallStatusReceiver : BroadcastReceiver() {
                 )
                 CloneBus.post(
                     CloneBus.CloneProgressEvent(
-                        targetPackage = intent.getStringExtra(EXTRA_TARGET_PACKAGE).orEmpty(),
+                        targetPackage = mutatedPackage,
                         labelPrefix = appLabel,
                         cloneIndex = 0,
                         totalClones = 0,

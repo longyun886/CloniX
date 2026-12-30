@@ -36,12 +36,15 @@
     <string name="sheet_apk_title_arg">克隆 APK：%1$s</string>
     <string name="label_apk_source_arg">%1$s · %2$s · v%3$s%4$s</string>
     <string name="label_optional_plugins">可选插件载荷</string>
+    <string name="label_optional_plugins_expand">可选插件载荷（点击展开）</string>
+    <string name="label_optional_plugins_collapse">可选插件载荷（点击收起）</string>
     <string name="label_optional_plugins_hint">所选插件源码经 SHA-256 校验后嵌入克隆包的 assets/cloneforge/plugins/，供后续打补丁使用</string>
     <string name="plugin_recommended">推荐</string>
     <string name="plugin_legacy">历史基线</string>
     <string name="toast_apk_importing">正在读取 APK 信息…</string>
     <string name="toast_apk_import_failed">无法读取所选 APK：%1$s</string>
     <string name="toast_apk_clones_started">正在从 APK 打造 %1$d 个克隆：%2$s…</string>
+    <string name="toast_notif_denied_confirm_hint">通知权限未开启——安装确认可能无法弹出，请在系统设置中为 CloniX 开启通知。</string>
 
     <!-- 克隆标签页 -->
     <string name="title_your_clones">我的克隆</string>
@@ -87,7 +90,7 @@
     <string name="toast_cache_cleared">已清理 %1$s 的临时暂存文件</string>
 
     <string name="pref_category_about">关于 CloniX</string>
-    <string name="about_version">CloniX v1.2.1 Pro</string>
+    <string name="about_version">CloniX v1.2.2 Pro</string>
     <string name="about_desc">高级 Android 应用克隆器：无限多开、组件重映射、桌面图标角标自定义与沙箱运行时隔离。</string>
 
     <!-- 权限与对话框 -->
@@ -104,6 +107,8 @@
     <string name="notif_channel_clone_jobs_desc">克隆构建与安装过程的实时进度。</string>
     <string name="notif_channel_install_jobs">安装结果</string>
     <string name="notif_channel_install_jobs_desc">每次克隆安装的最终结果。</string>
+    <string name="notif_channel_install_confirm">安装确认</string>
+    <string name="notif_channel_install_confirm_desc">当系统拦截后台弹窗时，通过通知提示你确认克隆安装。</string>
 
     <!-- 服务与接收器通知 -->
     <string name="notif_clone_running_title">克隆进行中</string>

@@ -16,6 +16,7 @@ object CfConstants {
     /** Extra keys delivered with [INSTALL_COMMIT_ACTION]. */
     const val EXTRA_MUTATED_PACKAGE = "mutated_pkg"
     const val EXTRA_SESSION_ID = "session_id"
+    const val EXTRA_SESSION_LABEL = "session_label"
     const val EXTRA_STATUS = "status"
     const val EXTRA_STATUS_MESSAGE = "statusMessage"
 

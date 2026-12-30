@@ -35,12 +35,15 @@
     <string name="sheet_apk_title_arg">Clone APK: %1$s</string>
     <string name="label_apk_source_arg">%1$s · %2$s · v%3$s%4$s</string>
     <string name="label_optional_plugins">Optional plugin payloads</string>
+    <string name="label_optional_plugins_expand">Optional plugin payloads (tap to expand)</string>
+    <string name="label_optional_plugins_collapse">Optional plugin payloads (tap to collapse)</string>
     <string name="label_optional_plugins_hint">Selected plugin sources are SHA-256 verified and embedded in assets/cloneforge/plugins/ for later patching</string>
     <string name="plugin_recommended">Recommended</string>
     <string name="plugin_legacy">Legacy baseline</string>
     <string name="toast_apk_importing">Reading APK metadata…</string>
     <string name="toast_apk_import_failed">Could not read the selected APK: %1$s</string>
     <string name="toast_apk_clones_started">Forging %1$d clone(s) from APK: %2$s…</string>
+    <string name="toast_notif_denied_confirm_hint">Notifications are off — the install confirmation may not appear. Enable notifications for CloniX in system settings.</string>
 
     <!-- Clones Tab -->
     <string name="title_your_clones">Your clones</string>
@@ -86,7 +89,7 @@
     <string name="toast_cache_cleared">Cleared %1$s of temporary staging files</string>
 
     <string name="pref_category_about">About CloniX</string>
-    <string name="about_version">CloniX v1.2.1 Pro</string>
+    <string name="about_version">CloniX v1.2.2 Pro</string>
     <string name="about_desc">Advanced Android application cloner with unlimited instances, component remapping, launcher icon badge customization, and sandbox runtime isolation.</string>
 
     <!-- Permissions and dialogs -->
@@ -103,6 +106,8 @@
     <string name="notif_channel_clone_jobs_desc">Live progress while clones are being built and installed.</string>
     <string name="notif_channel_install_jobs">Install results</string>
     <string name="notif_channel_install_jobs_desc">Final result of every clone install.</string>
+    <string name="notif_channel_install_confirm">Install confirmation</string>
+    <string name="notif_channel_install_confirm_desc">Prompts you to confirm a clone install when Android blocks background dialogs.</string>
 
     <!-- Service + receiver notifications -->
     <string name="notif_clone_running_title">Cloning in progress</string>

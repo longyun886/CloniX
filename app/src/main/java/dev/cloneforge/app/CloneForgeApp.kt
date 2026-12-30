@@ -43,11 +43,21 @@ class CloneForgeApp : Application() {
                 ).apply { description = getString(R.string.notif_channel_install_jobs_desc) }
             )
         }
+        if (nm.getNotificationChannel(CHANNEL_INSTALL_CONFIRM) == null) {
+            nm.createNotificationChannel(
+                NotificationChannel(
+                    CHANNEL_INSTALL_CONFIRM,
+                    getString(R.string.notif_channel_install_confirm),
+                    NotificationManager.IMPORTANCE_HIGH
+                ).apply { description = getString(R.string.notif_channel_install_confirm_desc) }
+            )
+        }
     }
 
     companion object {
         const val CHANNEL_CLONE_JOBS = "clone_jobs"
         const val CHANNEL_INSTALL_JOBS = "install_jobs"
+        const val CHANNEL_INSTALL_CONFIRM = "install_confirm"
 
         /** Safe to call from any component; idempotent. */
         fun ensureChannels(context: android.content.Context) {

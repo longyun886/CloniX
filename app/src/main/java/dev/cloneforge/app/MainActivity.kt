@@ -159,7 +159,10 @@ class MainActivity : AppCompatActivity() {
         }
 
     private val notifPermissionLauncher =
-        registerForActivityResult(ActivityResultContracts.RequestPermission()) {
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            if (!granted) {
+                Toast.makeText(this, R.string.toast_notif_denied_confirm_hint, Toast.LENGTH_LONG).show()
+            }
             pendingRequest?.let { request ->
                 pendingRequest = null
                 startCloneService(request)
@@ -393,6 +396,8 @@ class MainActivity : AppCompatActivity() {
      */
     private fun bindPluginOptions(sheet: View, targetPackage: String?): () -> List<String> {
         val container = sheet.findViewById<LinearLayout>(R.id.ll_plugin_options) ?: return { emptyList() }
+        val label = sheet.findViewById<TextView>(R.id.tv_plugins_label)
+        val helper = sheet.findViewById<TextView>(R.id.tv_plugins_helper)
         container.removeAllViews()
         val recommended = targetPackage?.let { PluginCatalog.recommendedFor(it) }?.toSet() ?: emptySet()
         val boxes = ArrayList<Pair<String, MaterialCheckBox>>()
@@ -413,6 +418,20 @@ class MainActivity : AppCompatActivity() {
                 LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
             )
             boxes.add(plugin.id to checkBox)
+        }
+        var expanded = false
+        fun applyExpanded() {
+            container.isVisible = expanded
+            helper?.isVisible = expanded
+            label?.text = getString(
+                if (expanded) R.string.label_optional_plugins_collapse
+                else R.string.label_optional_plugins_expand
+            )
+        }
+        applyExpanded()
+        label?.setOnClickListener {
+            expanded = !expanded
+            applyExpanded()
         }
         return { boxes.filter { it.second.isChecked }.map { it.first } }
     }

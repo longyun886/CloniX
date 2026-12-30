@@ -32,6 +32,7 @@ class ClonePackageInstaller(private val context: Context) {
         signedBaseApk: File,
         signedSplitApks: List<File>,
         silent: Boolean,
+        appLabel: String = "",
     ): InstallCommit {
         val packageInstaller = context.packageManager.packageInstaller
         val params = PackageInstaller.SessionParams(
@@ -64,6 +65,7 @@ class ClonePackageInstaller(private val context: Context) {
                 setPackage(context.packageName)
                 putExtra(CfConstants.EXTRA_MUTATED_PACKAGE, mutatedPackageName)
                 putExtra(CfConstants.EXTRA_SESSION_ID, sessionId)
+                putExtra(CfConstants.EXTRA_SESSION_LABEL, appLabel)
             }
 
             // The system attachments EXTRA_STATUS to this PendingIntent, so it
