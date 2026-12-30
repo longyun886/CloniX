@@ -29,8 +29,13 @@ v1.2.3 显性化后，用户复测看到两条真实 Toast：
 |---|---|---|
 | #1 | 未签名证书兜底 + 损坏文件文案 + Shizuku自动授权 + bump 1.2.4 (8) | 本提交 |
 
-## 5. 待办事项（滚动）
+## 5. 验证结论（最终回填）
 
-- [ ] tag v1.2.4 触发 CI，确认产物文件名
-- [ ] 回填 SHA-256 + 尺寸（实测后）
+- CI run [52684405630](https://github.com/longyun886/CloniX/actions/runs/52684405630)：✅ success（tag `v1.2.4`）。
+- 产物 [`CloniX-v1.2.4-trae.apk`](https://github.com/longyun886/CloniX/releases/download/v1.2.4/CloniX-v1.2.4-trae.apk)：SHA-256 `a8f5d59a5c568679804eeece9253ef399e7f606af097a9d7ac37735874986e6b`，25,626,579 B（24.44 MB），APK Signing Block (v2) 在位 ✅。
+- release 已发布（标题 `【trae·修复】`）：https://github.com/longyun886/CloniX/releases/tag/v1.2.4
+
+## 6. 待办事项（滚动）
+
 - [ ] 用户复测：未签名 APK 现在应能克隆；Shizuku 开关点开即弹授权框
+- [ ] （长期）官方 keystore 口令 → 官方同签名重打
