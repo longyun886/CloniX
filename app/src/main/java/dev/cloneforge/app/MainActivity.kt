@@ -1112,16 +1112,20 @@ class MainActivity : AppCompatActivity() {
         hueSwitch.isChecked = prefs.isAutoHueEnabled
 
         val hasRoot = RootHelper.isRootAvailable()
+        val shizukuRunning = ShizukuInstaller.isShizukuAvailable()
         val hasShizuku = ShizukuInstaller.isShizukuPermissionGranted()
         val hasSilent = (hasRoot && prefs.isRootInstallEnabled) || (hasShizuku && prefs.isShizukuInstallEnabled)
-        val canSilent = hasRoot || hasShizuku
+        // Enable the silent-install switch whenever Shizuku's server is reachable
+        // (even if not yet authorized), so the user can tap it and trigger the
+        // Shizuku permission dialog inline instead of being forced to leave the sheet.
+        val canSilent = hasRoot || shizukuRunning
 
         val tvRootLabel = sheet.findViewById<TextView>(R.id.tv_root_label)
         val tvRootHelper = sheet.findViewById<TextView>(R.id.tv_root_helper)
-        if (hasShizuku && !hasRoot) {
+        if (shizukuRunning && !hasRoot) {
             tvRootLabel?.text = getString(R.string.pref_shizuku_install_setting)
             tvRootHelper?.text = getString(R.string.pref_shizuku_install_desc)
-        } else if (hasRoot && hasShizuku) {
+        } else if (hasRoot && shizukuRunning) {
             tvRootLabel?.text = getString(R.string.label_silent_install_both)
             tvRootHelper?.text = getString(R.string.label_silent_install_both_hint)
         } else if (hasRoot) {
@@ -1133,6 +1137,13 @@ class MainActivity : AppCompatActivity() {
         }
         rootSwitch.isEnabled = canSilent
         rootSwitch.isChecked = hasSilent
+        // Auto-launch the Shizuku authorization dialog when the user flips the switch
+        // on but Shizuku is not yet authorized.
+        rootSwitch.setOnCheckedChangeListener { _, checked ->
+            if (checked && shizukuRunning && !hasShizuku) {
+                ShizukuInstaller.requestPermission(1001)
+            }
+        }
 
         fun getCount(): Int = editCount.text?.toString()?.toIntOrNull()?.coerceAtLeast(1) ?: 1
 
@@ -1230,16 +1241,17 @@ class MainActivity : AppCompatActivity() {
         hueSwitch.isChecked = prefs.isAutoHueEnabled
 
         val hasRoot = RootHelper.isRootAvailable()
+        val shizukuRunning = ShizukuInstaller.isShizukuAvailable()
         val hasShizuku = ShizukuInstaller.isShizukuPermissionGranted()
         val hasSilent = (hasRoot && prefs.isRootInstallEnabled) || (hasShizuku && prefs.isShizukuInstallEnabled)
-        val canSilent = hasRoot || hasShizuku
+        val canSilent = hasRoot || shizukuRunning
 
         val tvRootLabel = sheet.findViewById<TextView>(R.id.tv_root_label)
         val tvRootHelper = sheet.findViewById<TextView>(R.id.tv_root_helper)
-        if (hasShizuku && !hasRoot) {
+        if (shizukuRunning && !hasRoot) {
             tvRootLabel?.text = getString(R.string.pref_shizuku_install_setting)
             tvRootHelper?.text = getString(R.string.pref_shizuku_install_desc)
-        } else if (hasRoot && hasShizuku) {
+        } else if (hasRoot && shizukuRunning) {
             tvRootLabel?.text = getString(R.string.label_silent_install_both)
             tvRootHelper?.text = getString(R.string.label_silent_install_both_hint)
         } else if (hasRoot) {
@@ -1252,6 +1264,11 @@ class MainActivity : AppCompatActivity() {
 
         rootSwitch.isEnabled = canSilent
         rootSwitch.isChecked = hasSilent
+        rootSwitch.setOnCheckedChangeListener { _, checked ->
+            if (checked && shizukuRunning && !hasShizuku) {
+                ShizukuInstaller.requestPermission(1001)
+            }
+        }
 
         fun getCount(): Int = editCount.text?.toString()?.toIntOrNull()?.coerceAtLeast(1) ?: 1
 
@@ -1357,16 +1374,17 @@ class MainActivity : AppCompatActivity() {
         hueSwitch.isChecked = prefs.isAutoHueEnabled
 
         val hasRoot = RootHelper.isRootAvailable()
+        val shizukuRunning = ShizukuInstaller.isShizukuAvailable()
         val hasShizuku = ShizukuInstaller.isShizukuPermissionGranted()
         val hasSilent = (hasRoot && prefs.isRootInstallEnabled) || (hasShizuku && prefs.isShizukuInstallEnabled)
-        val canSilent = hasRoot || hasShizuku
+        val canSilent = hasRoot || shizukuRunning
 
         val tvRootLabel = sheet.findViewById<TextView>(R.id.tv_root_label)
         val tvRootHelper = sheet.findViewById<TextView>(R.id.tv_root_helper)
-        if (hasShizuku && !hasRoot) {
+        if (shizukuRunning && !hasRoot) {
             tvRootLabel?.text = getString(R.string.pref_shizuku_install_setting)
             tvRootHelper?.text = getString(R.string.pref_shizuku_install_desc)
-        } else if (hasRoot && hasShizuku) {
+        } else if (hasRoot && shizukuRunning) {
             tvRootLabel?.text = getString(R.string.label_silent_install_both)
             tvRootHelper?.text = getString(R.string.label_silent_install_both_hint)
         } else if (hasRoot) {
@@ -1379,6 +1397,11 @@ class MainActivity : AppCompatActivity() {
 
         rootSwitch.isEnabled = canSilent
         rootSwitch.isChecked = hasSilent
+        rootSwitch.setOnCheckedChangeListener { _, checked ->
+            if (checked && shizukuRunning && !hasShizuku) {
+                ShizukuInstaller.requestPermission(1001)
+            }
+        }
 
         fun getCount(): Int = editCount.text?.toString()?.toIntOrNull()?.coerceAtLeast(1) ?: 1
 

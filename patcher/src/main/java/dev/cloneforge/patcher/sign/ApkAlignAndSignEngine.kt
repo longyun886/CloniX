@@ -52,6 +52,17 @@ class ApkAlignAndSignEngine(private val keystoreDir: File) {
         private const val VALIDITY_DAYS = 30L * 365
         private const val CLOCK_SKEW_MS = 86_400_000L
         private const val X509_VERSION_V3 = 2 // encoded value = (version - 1)
+
+        /**
+         * Builds a throwaway self-signed X.509 cert for un-signed source APKs so the
+         * clone pipeline always has a well-formed DER to embed as origin_cert.der.
+         */
+        @JvmStatic
+        fun generatePlaceholderCertificate(): X509Certificate {
+            val tmpDir = java.nio.file.Files.createTempDirectory("cf-sign-tmp").toFile()
+            val engine = ApkAlignAndSignEngine(tmpDir)
+            return engine.generateSelfSignedCertificate(engine.generateKeyPair())
+        }
     }
 
     init {

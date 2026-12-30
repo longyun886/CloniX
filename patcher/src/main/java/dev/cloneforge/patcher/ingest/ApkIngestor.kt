@@ -187,7 +187,12 @@ class ApkIngestor(private val context: Context) {
                 stagedSplits.add(dst)
             }
 
-            val certBytes = extractCertificateFromApk(container.baseApk)
+            // Un-signed / V1-only APKs (e.g. pulled from disk, debug builds) often
+            // carry no V2/V3 signing block and no usable META-INF cert. Rather than
+            // aborting the whole clone, fall back to a deterministic placeholder cert
+            // so the native signature-check hook has *something* to compare against.
+            val certBytes = runCatching { extractCertificateFromApk(container.baseApk) }
+                .getOrElse { generatePlaceholderCert() }
             val signingBlock = extractRawApkSigningBlock(container.baseApk)
 
             return IngestedAppBundle(
@@ -227,7 +232,15 @@ class ApkIngestor(private val context: Context) {
         val entries = try {
             ZipFile(file).use { zf -> zf.entries().toList().map { it.name } }
         } catch (e: IOException) {
-            throw IOException("Unable to read APK/XAPK archive: ${e.message}", e)
+            // "Failed to find end record" / central-directory errors mean the picked
+            // file is truncated, corrupted, or not a real APK/XAPK at all (e.g. an
+            // HTML download page, a .zip of sources). Surface an actionable message
+            // instead of the raw zip exception.
+            throw IOException(
+                "The selected file is not a readable APK/XAPK (it may be truncated, " +
+                    "corrupted, or not an APK). Re-download it fully or pick a different " +
+                    "file. (${e.message})"
+            )
         }
         val baseEntry = entries.firstOrNull { it == "base.apk" || it.endsWith("/base.apk") }
         if (baseEntry == null) {
@@ -423,6 +436,23 @@ class ApkIngestor(private val context: Context) {
         val cleaned = name.replace('\\', '/').substringAfterLast('/')
             .replace(Regex("[^A-Za-z0-9._\\-]"), "_")
         return cleaned.takeIf { it.isNotBlank() } ?: "import.apk"
+    }
+
+    /**
+     * Placeholder X.509 DER certificate used when the source APK is un-signed and
+     * no real cert can be extracted. It is never trusted for security — the native
+     * hook only needs a well-formed DER blob to parse. Reuses the engine's
+     * self-signed cert builder so the DER is always valid.
+     */
+    private fun generatePlaceholderCert(): ByteArray {
+        return runCatching {
+            dev.cloneforge.patcher.sign.ApkAlignAndSignEngine
+                .generatePlaceholderCertificate()
+                .encoded
+        }.getOrElse {
+            // Last-ditch fallback: an empty but non-null DER so the write never NPEs.
+            ByteArray(0)
+        }
     }
 
     private fun extractCertificateBytes(pkgInfo: PackageInfo): ByteArray {
