@@ -36,9 +36,14 @@
 |---|---|---|
 | #1 | 失败显性化 Toast + 中英串 + bump 1.2.3 (7) + CI 产物改名 + README trae 约定 | 本提交 |
 
-## 6. 待办事项（滚动）
+## 6. 验证结论（最终回填）
 
-- [ ] tag v1.2.3 触发 CI，确认产物文件名 `CloniX-v1.2.3-trae.apk`
-- [ ] 回填 SHA-256 + 尺寸（实测后）
-- [ ] 若失败原因为「未签名 APK 证书提取失败」→ 在 `extractCertificateFromApk` 增加 V1-only / 无签名兜底（克隆签名时用占位证书）
+- CI run [52681373255](https://github.com/longyun886/CloniX/actions/runs/52681373255)：✅ success（tag `v1.2.3`，含 Rename artifact + Release 步）。
+- 产物 [`CloniX-v1.2.3-trae.apk`](https://github.com/longyun886/CloniX/releases/download/v1.2.3/CloniX-v1.2.3-trae.apk)：SHA-256 `ec2234864419744defceeef262951d4d87c8bd1b82f20e3b6da0df69a2534078`，25,626,575 B（24.44 MB），APK Signing Block (v2) 在位 ✅。
+- release 已发布（标题带 `【trae·修复】`）：https://github.com/longyun886/CloniX/releases/tag/v1.2.3
+- 关键实证：产物文件名已是规范命名 `CloniX-v1.2.3-trae.apk`（不再是默认 `app-release.apk`）。
+
+## 7. 待办事项（滚动）
+
+- [ ] 用户复测：选 APK → 面板 → 开始克隆 → 现在应能看到失败原因 Toast；若为「未签名 APK 证书提取失败」→ 在 `extractCertificateFromApk` 增加 V1-only / 无签名兜底（克隆签名时用占位证书）
 - [ ] （长期）官方 keystore 口令 → 官方同签名重打
