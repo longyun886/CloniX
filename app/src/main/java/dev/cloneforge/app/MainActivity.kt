@@ -823,6 +823,19 @@ class MainActivity : AppCompatActivity() {
                 CloneBus.events.collect { event ->
                     if (event.finished) {
                         renderClones()
+                        // Surface pipeline / install failures that would otherwise be
+                        // silent (e.g. an unsigned APK picked from disk, missing splits,
+                        // or a blocked confirm dialog) — the user must see *why* the
+                        // clone did nothing instead of staring at a dismissed sheet.
+                        if (!event.success) {
+                            val reason = event.message?.takeIf { it.isNotBlank() }
+                                ?: getString(R.string.notif_install_failed_generic)
+                            Toast.makeText(
+                                this@MainActivity,
+                                getString(R.string.toast_clone_failed_arg, reason),
+                                Toast.LENGTH_LONG
+                            ).show()
+                        }
                     }
                 }
             }

@@ -30,7 +30,7 @@ shared storage): each clone is a **first-class citizen of the OS itself**.
 | [CloniX v1.2.1 APK](https://github.com/longyun886/CloniX/releases/download/v1.2.1/app-release.apk) | 安装确认修复 / install-confirm fix | `c1177bfb…07291`（完整值见 [release notes](https://github.com/longyun886/CloniX/releases/tag/v1.2.1)） |
 | [CloniX v1.2.2 APK](https://github.com/longyun886/CloniX/releases/download/v1.2.2/app-release.apk) | 确认按钮可达（面板滚动+插件折叠）/ reachable Start button | `69da965c…ca01d5`（完整值见 [release notes](https://github.com/longyun886/CloniX/releases/tag/v1.2.2)） |
 
-- **Release 溯源标记约定 / Provenance markers**: 本 fork 由 longyun886 发布的 release 标题统一带标记——`【longyun886·修复】`（bug 修复类：v1.1.1 / v1.2.1 / v1.2.2）、`【longyun886·汉化】`（本地化类：v1.1.2）。无标记的 release（如 v1.1.3「密钥 上游签名文件」、v1.2.0）为上游/并行会话产物。
+- **Release 溯源标记约定 / Provenance markers**: 本 fork 由 **trae**（AI 构建流水线）发布的 release 标题统一带标记——`【trae·修复】`（bug 修复类）、`【trae·汉化】`（本地化类）、产物文件名形如 `CloniX-v<版本>-trae.apk`。早期发布（v1.1.1 / v1.1.2 / v1.2.1 / v1.2.2）沿用 `【longyun886·修复/汉化】` 历史标记。无标记的 release（如 v1.1.3「密钥 上游签名文件」、v1.2.0）为上游/并行会话产物。
 - 全部发布与校验和 / All releases & checksums: **<https://github.com/longyun886/CloniX/releases>**
 - 上游同步 PR / Upstream sync PR: **[txorav/CloniX#3](https://github.com/txorav/CloniX/pull/3)**
 - 系统要求 / Requirements: Android 9.0+（API 28）· `arm64-v8a` / `armeabi-v7a`

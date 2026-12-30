@@ -89,7 +89,7 @@
     <string name="toast_cache_cleared">Cleared %1$s of temporary staging files</string>
 
     <string name="pref_category_about">About CloniX</string>
-    <string name="about_version">CloniX v1.2.2 Pro</string>
+    <string name="about_version">CloniX v1.2.3 Pro</string>
     <string name="about_desc">Advanced Android application cloner with unlimited instances, component remapping, launcher icon badge customization, and sandbox runtime isolation.</string>
 
     <!-- Permissions and dialogs -->
@@ -115,6 +115,7 @@
     <string name="notif_clone_progress_arg">Clone %1$d of %2$d · %3$s</string>
     <string name="notif_clone_installed_title">Clone installed: %1$s</string>
     <string name="notif_clone_failed_title">Clone failed: %1$s</string>
+    <string name="toast_clone_failed_arg">Clone did not finish: %1$s</string>
     <string name="notif_confirm_title">Confirmation needed: %1$s</string>
     <string name="notif_confirm_text">Tap to approve the install from Android (or use the dialog just opened).</string>
     <string name="notif_install_success_title">Clone installed: %1$s</string>
