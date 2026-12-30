@@ -51,16 +51,19 @@
 
 | 快照 | 内容 | 提交 |
 |---|---|---|
-| #1 | 安装确认修复 + bump 1.2.1 (5) + 本日志 | 回填于推送后 |
-| #2 | tag v1.1.3→v1.2.1 触发 CI | 回填于推送后 |
+| #1 | 安装确认修复 + bump 1.2.1 (5) + 本日志 | `d82cb12` |
+| #2 | tag v1.2.1 触发 CI（run 52672870617 ✅） | tag→`d82cb12` |
 | #3 | 验证结论回填 | 本提交 |
 
-## 7. 验证结论（待回填）
+## 7. 验证结论（最终回填）
 
-- CI run / 产物 SHA-256 / 签名：待 tag 构建后回填。
+- CI run [52672870617](https://github.com/longyun886/CloniX/actions/runs/52672870617) ✅ success。
+- 产物 [app-release.apk](https://github.com/longyun886/CloniX/releases/download/v1.2.1/app-release.apk)：SHA-256 `c1177bfb8c7b278e74a63a113f02638e0f7bc578bac2a937b0934530f5c07291`，25,623,279 bytes，v2 签名块在位。
+- 修复实证：`resources.arsc` 检出「立即安装」（action_install_now 仅新增确认路径使用）；字符串对齐 EN/ZH 151:151。
+- release notes 双语模板已发布：https://github.com/longyun886/CloniX/releases/tag/v1.2.1
 
 ## 8. 待办事项（滚动）
 
-- [ ] 快照 #1/#2 推送
-- [ ] v1.2.1 产物验证 + notes
+- [x] 快照 #1/#2 推送
+- [x] v1.2.1 产物验证 + notes
 - [ ] （长期）官方 keystore 口令 → 官方同签名重打
