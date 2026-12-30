@@ -13,19 +13,24 @@ shared storage): each clone is a **first-class citizen of the OS itself**.
 
 ## 🇨🇳 简体中文汉化版 / Sinicized Fork (maintained by [longyun886](https://github.com/longyun886))
 
-**中文** — 本 fork 在上游基础上发布两个修复版：
+**中文** — 本 fork 在上游基础上发布修复/汉化版：
 
 - **v1.1.1**：修复启动崩溃（Activity 构造期 Context NPE——任何设备安装官方 v1.1.0 均 100% 闪退，小米 14 为首批报告。根因分析与修复时间线见 [devlog](docs/devlog/2026-12-18-xiaomi14-crash-fix.md)）。
 - **v1.1.2**：**全量简体中文界面**——139 条字符串资源翻译 + 40 处硬编码 UI 文案资源化（Toast/对话框/批量操作全覆盖），中文系统开箱即用。过程见 [devlog](docs/devlog/2026-12-19-sinicize-v112-renotify.md)。
 - **v1.2.0**：**支持从未安装的 APK / XAPK / APKS 文件直接克隆**，并在克隆面板中**按需勾选插件载荷**（SHA-256 校验后嵌入克隆包 `assets/cloneforge/plugins/`）。见下方「APK 文件克隆与插件载荷」章节。
+- **v1.2.1**：修复「选好 APK 后没有安装确认」——确认意图挂载到通知（contentIntent + 「立即安装」按钮），手动安装补「安装未知应用」权限门。见 [devlog](docs/devlog/2026-12-30-install-confirm-fix.md)。
+- **v1.2.2**：修复「确认按钮不可见」的真正根因——v1.2.0 插件区撑爆面板导致「开始克隆」被裁出屏幕：面板改为可滚动 + 插件区默认折叠；并修正确认通知 extras 键与高优先级渠道。见 [devlog](docs/devlog/2026-12-30-sheet-scroll-confirm-fix.md)。
 
-**English** — this fork ships the startup-crash fix (v1.1.1: constructor-time Context NPE, 100% crash on the official v1.1.0 build on any device), a **full Simplified Chinese UI** (v1.1.2: 139 translated string resources + 40 hardcoded UI strings extracted to resources), and **APK/XAPK/APKS file ingestion with SHA-256-verified optional plugin payloads** (v1.2.0).
+**English** — this fork ships the startup-crash fix (v1.1.1: constructor-time Context NPE, 100% crash on the official v1.1.0 build on any device), a **full Simplified Chinese UI** (v1.1.2: 139 translated string resources + 40 hardcoded UI strings extracted to resources), **APK/XAPK/APKS file ingestion with SHA-256-verified optional plugin payloads** (v1.2.0), the install-confirmation fix (v1.2.1), and the reachable-confirm-button fix (v1.2.2: scrollable clone sheet + collapsible plugin section + fixed confirm extras/channel).
 
 | 下载 / Download | 内容 / Contents | SHA-256 |
 |---|---|---|
 | [CloniX v1.1.1 APK](https://github.com/longyun886/CloniX/releases/download/v1.1.1/app-release.apk) | 启动崩溃修复 / startup-crash fix | `707d97d6…05087e`（完整值见 [release notes](https://github.com/longyun886/CloniX/releases/tag/v1.1.1)） |
 | [CloniX v1.1.2 APK](https://github.com/longyun886/CloniX/releases/download/v1.1.2/app-release.apk) | 崩溃修复 + 简体中文 / fix + zh-CN UI | `9b09a5eb…4ae93`（完整值见 [release notes](https://github.com/longyun886/CloniX/releases/tag/v1.1.2)） |
+| [CloniX v1.2.1 APK](https://github.com/longyun886/CloniX/releases/download/v1.2.1/app-release.apk) | 安装确认修复 / install-confirm fix | `c1177bfb…07291`（完整值见 [release notes](https://github.com/longyun886/CloniX/releases/tag/v1.2.1)） |
+| [CloniX v1.2.2 APK](https://github.com/longyun886/CloniX/releases/download/v1.2.2/app-release.apk) | 确认按钮可达（面板滚动+插件折叠）/ reachable Start button | `69da965c…ca01d5`（完整值见 [release notes](https://github.com/longyun886/CloniX/releases/tag/v1.2.2)） |
 
+- **Release 溯源标记约定 / Provenance markers**: 本 fork 由 longyun886 发布的 release 标题统一带标记——`【longyun886·修复】`（bug 修复类：v1.1.1 / v1.2.1 / v1.2.2）、`【longyun886·汉化】`（本地化类：v1.1.2）。无标记的 release（如 v1.1.3「密钥 上游签名文件」、v1.2.0）为上游/并行会话产物。
 - 全部发布与校验和 / All releases & checksums: **<https://github.com/longyun886/CloniX/releases>**
 - 上游同步 PR / Upstream sync PR: **[txorav/CloniX#3](https://github.com/txorav/CloniX/pull/3)**
 - 系统要求 / Requirements: Android 9.0+（API 28）· `arm64-v8a` / `armeabi-v7a`

@@ -43,27 +43,32 @@
 
 1. [x] 根因分析（§2）
 2. [x] 修复实施 + bump 1.2.2 (6) + 本日志（快照 #1）
-3. [ ] 推送 main → CI 验证 → tag `v1.2.2` → release
-4. [ ] 产物验证 + release notes 模板（快照 #2）
-5. [ ] 回填 v1.1.1 / v1.1.2 / v1.2.1 / v1.2.2 release 标题溯源标记 + README 约定
-6. [ ] PR #3 自动携带
+3. [x] 推送 main → CI 验证 → tag `v1.2.2` → release（CI run 52676818063 ✅）
+4. [x] 产物验证 + release notes 模板（快照 #2）
+5. [x] 回填 v1.1.1 / v1.1.2 / v1.2.1 / v1.2.2 release 标题溯源标记 + README 约定
+6. [x] PR #3 自动携带
 
 ## 6. 快照记录
 
 | 快照 | 内容 | 提交 |
 |---|---|---|
-| #1 | 面板滚动+插件折叠+确认链路修正 + bump 1.2.2 (6) | 回填于推送后 |
-| #2 | 验证结论回填 + release 标题标记 | 待生成 |
+| #1 | 面板滚动+插件折叠+确认链路修正 + bump 1.2.2 (6) | `841a4f4` |
+| #2 | 验证结论回填 + release 标题标记 + README 溯源约定 | 本提交 |
 
-## 7. 验证结论（待回填）
+## 7. 验证结论（最终回填）
 
-- CI run / 产物 SHA-256 / 签名 / 修复实证：待 tag 构建后回填。
+- CI run [52676818063](https://github.com/longyun886/CloniX/actions/runs/52676818063)：✅ success（tag `v1.2.2`）。
+- 产物 [`app-release.apk`](https://github.com/longyun886/CloniX/releases/download/v1.2.2/app-release.apk)：SHA-256 `69da965c65b2fae83d7ce128d15f3bfe85acbf392183391d115bdfb047ca01d5`，25,626,099 bytes（24.44 MB），APK Signing Block (v2) 在位 ✅。
+- 修复实证：`resources.arsc` 检出「点击展开」「安装确认」「立即安装」✅；中英字符串对齐 155:155。
+- release notes 已发布（标题带 `【longyun886·修复】`）：https://github.com/longyun886/CloniX/releases/tag/v1.2.2
+- Release 标题溯源标记已回填：v1.1.1 `【longyun886·修复】`、v1.1.2 `【longyun886·汉化】`、v1.2.1 `【longyun886·修复】`、v1.2.2 `【longyun886·修复】`；v1.1.3 / v1.2.0 无标记（非本会话产物）。
+- README 已同步：v1.2.1/v1.2.2 下载表 + 溯源标记约定（双语）。
 
 ## 8. 待办事项（滚动）
 
-- [ ] 快照 #1 推送
-- [ ] tag v1.2.2 触发 CI
-- [ ] 产物验证 + notes
-- [ ] release 标题溯源标记（v1.1.1 / v1.1.2 / v1.2.1 / v1.2.2）
-- [ ] README 溯源约定 + v1.2.2 链接
+- [x] 快照 #1 推送
+- [x] tag v1.2.2 触发 CI
+- [x] 产物验证 + notes
+- [x] release 标题溯源标记（v1.1.1 / v1.1.2 / v1.2.1 / v1.2.2）
+- [x] README 溯源约定 + v1.2.2 链接
 - [ ] （长期）官方 keystore 口令 → 官方同签名重打
