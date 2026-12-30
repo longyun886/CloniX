@@ -151,6 +151,7 @@ class MainActivity : AppCompatActivity() {
 
     private var allApps: List<AppItem> = emptyList()
     private var pendingRequest: PendingCloneRequest? = null
+    private var pendingInstallEntry: CloneHistoryStore.CloneEntry? = null
 
     private val pickApkLauncher =
         registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -821,6 +822,15 @@ class MainActivity : AppCompatActivity() {
             pendingRequest = null
             Snackbar.make(appRecycler, R.string.install_permission_rationale, Snackbar.LENGTH_LONG).show()
         }
+        val entry = pendingInstallEntry
+        if (entry != null) {
+            pendingInstallEntry = null
+            if (packageManager.canRequestPackageInstalls()) {
+                installCloneApk(entry)
+            } else {
+                Snackbar.make(appRecycler, R.string.install_permission_rationale, Snackbar.LENGTH_LONG).show()
+            }
+        }
     }
 
     private fun loadInstalledApps() {
@@ -942,6 +952,13 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         } else {
+            if (!packageManager.canRequestPackageInstalls()) {
+                pendingInstallEntry = entry
+                Snackbar.make(appRecycler, R.string.install_permission_rationale, Snackbar.LENGTH_LONG)
+                    .setAction(android.R.string.ok) { openUnknownSourcesSettings() }
+                    .show()
+                return
+            }
             val uri = androidx.core.content.FileProvider.getUriForFile(
                 this,
                 "$packageName.fileprovider",
@@ -1423,23 +1440,25 @@ class MainActivity : AppCompatActivity() {
         if (!packageManager.canRequestPackageInstalls()) {
             pendingRequest = request
             Snackbar.make(appRecycler, R.string.install_permission_rationale, Snackbar.LENGTH_LONG)
-                .setAction(android.R.string.ok) {
-                    try {
-                        startActivity(
-                            Intent(
-                                Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                                Uri.parse("package:$packageName")
-                            )
-                        )
-                    } catch (t: Throwable) {
-                        Log.w(TAG, "no unknown-app settings entry", t)
-                        Toast.makeText(this, R.string.toast_open_settings_failed, Toast.LENGTH_LONG).show()
-                    }
-                }
+                .setAction(android.R.string.ok) { openUnknownSourcesSettings() }
                 .show()
             return
         }
         requestNotificationThenStart(request)
+    }
+
+    private fun openUnknownSourcesSettings() {
+        try {
+            startActivity(
+                Intent(
+                    Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                    Uri.parse("package:$packageName")
+                )
+            )
+        } catch (t: Throwable) {
+            Log.w(TAG, "no unknown-app settings entry", t)
+            Toast.makeText(this, R.string.toast_open_settings_failed, Toast.LENGTH_LONG).show()
+        }
     }
 
     private fun requestNotificationThenStart(request: PendingCloneRequest) {

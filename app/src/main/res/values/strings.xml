@@ -86,7 +86,7 @@
     <string name="toast_cache_cleared">Cleared %1$s of temporary staging files</string>
 
     <string name="pref_category_about">About CloniX</string>
-    <string name="about_version">CloniX v1.2.0 Pro</string>
+    <string name="about_version">CloniX v1.2.1 Pro</string>
     <string name="about_desc">Advanced Android application cloner with unlimited instances, component remapping, launcher icon badge customization, and sandbox runtime isolation.</string>
 
     <!-- Permissions and dialogs -->
@@ -178,4 +178,5 @@
     <string name="fmt_apps_count">%1$d apps</string>
     <string name="fmt_installed_count">%1$d installed</string>
     <string name="fmt_cache_summary">%1$s cached</string>
+    <string name="action_install_now">Install now</string>
 </resources>

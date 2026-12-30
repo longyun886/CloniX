@@ -87,7 +87,7 @@
     <string name="toast_cache_cleared">已清理 %1$s 的临时暂存文件</string>
 
     <string name="pref_category_about">关于 CloniX</string>
-    <string name="about_version">CloniX v1.2.0 Pro</string>
+    <string name="about_version">CloniX v1.2.1 Pro</string>
     <string name="about_desc">高级 Android 应用克隆器：无限多开、组件重映射、桌面图标角标自定义与沙箱运行时隔离。</string>
 
     <!-- 权限与对话框 -->
@@ -179,4 +179,5 @@
     <string name="fmt_apps_count">%1$d 个应用</string>
     <string name="fmt_installed_count">已安装 %1$d 个</string>
     <string name="fmt_cache_summary">已缓存 %1$s</string>
+    <string name="action_install_now">立即安装</string>
 </resources>

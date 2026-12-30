@@ -42,21 +42,37 @@ class InstallStatusReceiver : BroadcastReceiver() {
                     try {
                         pkgContext.startActivity(confirm)
                     } catch (t: Throwable) {
-                        Log.w(TAG, "cannot open install confirm dialog", t)
+                        // MIUI/HyperOS & Android 10+ block background activity
+                        // starts; the notification below carries the confirm
+                        // intent so the user can launch it from a foreground
+                        // context with one tap.
+                        Log.w(TAG, "background confirm start blocked", t)
                     }
                 }
-                post(
-                    notifications,
-                    notifId,
-                    NotificationCompat.Builder(pkgContext, CloneForgeApp.CHANNEL_INSTALL_JOBS)
-                        .setSmallIcon(R.drawable.ic_launcher_foreground)
-                        .setContentTitle(
-                            pkgContext.getString(R.string.notif_confirm_title, appLabel)
-                        )
-                        .setContentText(pkgContext.getString(R.string.notif_confirm_text))
-                        .setAutoCancel(true)
-                        .build()
-                )
+                val confirmIntent = confirm?.let {
+                    PendingIntent.getActivity(
+                        pkgContext,
+                        notifId,
+                        it,
+                        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                    )
+                }
+                val builder = NotificationCompat.Builder(pkgContext, CloneForgeApp.CHANNEL_INSTALL_JOBS)
+                    .setSmallIcon(R.drawable.ic_launcher_foreground)
+                    .setContentTitle(
+                        pkgContext.getString(R.string.notif_confirm_title, appLabel)
+                    )
+                    .setContentText(pkgContext.getString(R.string.notif_confirm_text))
+                    .setAutoCancel(true)
+                if (confirmIntent != null) {
+                    builder.setContentIntent(confirmIntent)
+                    builder.addAction(
+                        0,
+                        pkgContext.getString(R.string.action_install_now),
+                        confirmIntent
+                    )
+                }
+                post(notifications, notifId, builder.build())
             }
 
             PackageInstaller.STATUS_SUCCESS -> {
